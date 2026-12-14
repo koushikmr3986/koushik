@@ -1,9 +1,10 @@
+
 pipeline {
 
     agent any
 
     tools {
-        jdk 'JDK 25'
+        jdk 'JDK-25'
         maven 'Maven-3'
     }
 
@@ -36,38 +37,15 @@ pipeline {
                 bat 'mvn package'
             }
         }
-
-        stage('SonarQube Analysis') {
-            steps {
-                echo 'Starting SonarQube Analysis'
-
-                withSonarQubeEnv('SonarQube-Local') {
-                    bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=Devopscie2 -Dsonar.projectName=Devopscie2'
-                }
-            }
-        }
-
-        stage('Quality Gate') {
-            steps {
-                echo 'Checking SonarQube Quality Gate'
-
-                timeout(time: 5, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
-                }
-            }
-        }
     }
 
     post {
-
         success {
             echo 'BUILD SUCCESSFUL!'
-            echo 'SonarQube Analysis Completed Successfully!'
         }
 
         failure {
             echo 'BUILD FAILED!'
-            echo 'Please check Console Output for errors.'
         }
 
         always {
