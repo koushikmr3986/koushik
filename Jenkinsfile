@@ -1,34 +1,38 @@
-
 pipeline {
+
     agent any
 
     tools {
-        jdk 'JDK17'
-        maven 'Maven'
+        jdk 'JDK 25'
+        maven 'Maven-3'
     }
 
     stages {
+
         stage('Checkout') {
             steps {
-                git branch: 'main',
-                    url: 'YOUR_GITHUB_REPOSITORY_URL'
+                echo 'Checking out source code'
+                checkout scm
             }
         }
 
-        stage('Clean') {
+        stage('Compile') {
             steps {
-                bat 'mvn clean'
+                echo 'Compiling Maven project'
+                bat 'mvn clean compile'
             }
         }
 
         stage('Test') {
             steps {
+                echo 'Running JUnit tests'
                 bat 'mvn test'
             }
         }
 
-        stage('Build') {
+        stage('Package') {
             steps {
+                echo 'Packaging Maven project'
                 bat 'mvn package'
             }
         }
@@ -36,10 +40,15 @@ pipeline {
 
     post {
         success {
-            echo 'Build Successful!'
+            echo 'BUILD SUCCESSFUL!'
         }
+
         failure {
-            echo 'Build Failed!'
+            echo 'BUILD FAILED!'
+        }
+
+        always {
+            echo 'Jenkins pipeline execution completed.'
         }
     }
 }
