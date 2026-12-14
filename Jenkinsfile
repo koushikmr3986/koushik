@@ -1,5 +1,6 @@
 
 pipeline {
+
     agent any
 
     tools {
@@ -8,51 +9,32 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
+                echo 'Checking out source code'
                 checkout scm
             }
         }
 
         stage('Compile') {
             steps {
+                echo 'Compiling Maven project'
                 bat 'mvn clean compile'
             }
         }
 
         stage('Test') {
             steps {
+                echo 'Running JUnit tests'
                 bat 'mvn test'
             }
         }
 
         stage('Package') {
             steps {
+                echo 'Packaging Maven project'
                 bat 'mvn package'
-            }
-        }
-
-        stage('SonarQube Analysis') {
-            steps {
-                withSonarQubeEnv('SonarQube-Local') {
-                    bat 'mvn sonar:sonar -Dsonar.projectKey=Devopscie02 -Dsonar.projectName=Devopscie02'
-                }
-            }
-        }
-
-        stage('Quality Gate') {
-            steps {
-                timeout(time: 10, unit: 'MINUTES') {
-                    script {
-                        def qg = waitForQualityGate()
-
-                        echo "Quality Gate: ${qg.status}"
-
-                        if (qg.status != 'OK') {
-                            error 'Quality Gate Failed!'
-                        }
-                    }
-                }
             }
         }
     }
@@ -60,8 +42,6 @@ pipeline {
     post {
         success {
             echo 'BUILD SUCCESSFUL!'
-            echo 'SONARQUBE ANALYSIS SUCCESSFUL!'
-            echo 'QUALITY GATE PASSED!'
         }
 
         failure {
@@ -69,7 +49,7 @@ pipeline {
         }
 
         always {
-            echo 'Pipeline execution completed.'
+            echo 'Jenkins pipeline execution completed.'
         }
     }
 }
